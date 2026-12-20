@@ -1,0 +1,14 @@
+{
+  "Version": "17.0.0",
+  "Name": "Zipline - Example - File",
+  "DestinationType": "ImageUploader, TextUploader, FileUploader",
+  "RequestMethod": "POST",
+  "RequestURL": "https://your-zipline-instance.example.com/api/upload",
+  "Headers": {
+    "authorization": "REPLACE_WITH_YOUR_TOKEN",
+    "x-zipline-original-name": "true"
+  },
+  "URL": "{json:files[0].url}",
+  "Body": "MultipartFormData",
+  "FileFormName": "file"
+}

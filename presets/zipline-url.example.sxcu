@@ -1,0 +1,13 @@
+{
+  "Version": "17.0.0",
+  "Name": "Zipline - Example - URL",
+  "DestinationType": "URLShortener,URLSharingService",
+  "RequestMethod": "POST",
+  "RequestURL": "https://your-zipline-instance.example.com/api/user/urls",
+  "Headers": {
+    "authorization": "REPLACE_WITH_YOUR_TOKEN"
+  },
+  "URL": "{json:url}",
+  "Body": "JSON",
+  "Data": "{\"destination\":\"{input}\"}"
+}
