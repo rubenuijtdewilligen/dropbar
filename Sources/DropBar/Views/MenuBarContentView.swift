@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuBarContentView: View {
     @Binding var statusMessage: String
+    @State private var colorPickerService = ColorPickerService()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -14,8 +15,15 @@ struct MenuBarContentView: View {
 
             Divider()
 
-            Button("Pick Color (Coming soon)") {
-                statusMessage = "Color picker not wired yet"
+            Button("Pick Color") {
+                statusMessage = "Picking color..."
+                colorPickerService.pickColor { hex in
+                    if let hex {
+                        statusMessage = "Copied \(hex)"
+                    } else {
+                        statusMessage = "Color selection cancelled"
+                    }
+                }
             }
 
             Button("Shorten Clipboard URL (Coming soon)") {
