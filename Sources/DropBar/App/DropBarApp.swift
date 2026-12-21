@@ -5,8 +5,11 @@ struct DropBarApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {
-        MenuBarExtra("DropBar", systemImage: model.isRecording ? "record.circle.fill" : "arrow.up.doc.on.clipboard") {
+        MenuBarExtra {
             MenuBarContentView(model: model)
+        } label: {
+            Image(nsImage: Logo.menuBarImage(recording: model.isRecording))
+                .accessibilityLabel("DropBar")
         }
         .menuBarExtraStyle(.window)
 

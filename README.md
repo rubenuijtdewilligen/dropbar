@@ -1,4 +1,7 @@
-# DropBar
+<h1>
+  <img src="docs/logo.png" alt="" width="56" align="center">
+  DropBar
+</h1>
 
 A lightweight native macOS menu bar utility inspired by ShareX, supporting `.sxcu` custom uploader/URL-shortener configurations (such as [Zipline](https://zipline.diced.sh/)), screenshots, screen recordings, GIFs, and color picking.
 
