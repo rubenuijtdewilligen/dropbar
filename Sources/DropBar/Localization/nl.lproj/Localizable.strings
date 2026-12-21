@@ -1,0 +1,6 @@
+"status.ready" = "Gereed";
+"status.pickingColor" = "Kleur kiezen…";
+"status.copied %@" = "%@ gekopieerd";
+"status.colorCancelled" = "Kleurkeuze geannuleerd";
+"menu.pickColor" = "Kleur kiezen";
+"menu.quit" = "Stop DropBar";

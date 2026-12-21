@@ -1,0 +1,6 @@
+"status.ready" = "Ready";
+"status.pickingColor" = "Picking color…";
+"status.copied %@" = "Copied %@";
+"status.colorCancelled" = "Color selection cancelled";
+"menu.pickColor" = "Pick Color";
+"menu.quit" = "Quit DropBar";

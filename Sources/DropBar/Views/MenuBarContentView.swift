@@ -1,42 +1,37 @@
 import SwiftUI
 
 struct MenuBarContentView: View {
-    @Binding var statusMessage: String
-    @State private var colorPickerService = ColorPickerService()
+    let model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("DropBar")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "DropBar")
                 .font(.headline)
 
-            Text("Status: \(statusMessage)")
+            Text(model.status.message)
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             Divider()
 
-            Button("Pick Color") {
-                statusMessage = "Picking color..."
-                colorPickerService.pickColor { hex in
-                    if let hex {
-                        statusMessage = "Copied \(hex)"
-                    } else {
-                        statusMessage = "Color selection cancelled"
-                    }
-                }
-            }
-
-            Button("Shorten Clipboard URL (Coming soon)") {
-                statusMessage = "URL shortener not wired yet"
+            Button {
+                model.pickColor()
+            } label: {
+                Text("menu.pickColor", bundle: L10n.bundle)
+                    .frame(maxWidth: .infinity)
             }
 
             Divider()
 
-            Button("Quit DropBar") {
+            Button {
                 NSApplication.shared.terminate(nil)
+            } label: {
+                Text("menu.quit", bundle: L10n.bundle)
+                    .frame(maxWidth: .infinity)
             }
             .keyboardShortcut("q")
         }
-        .padding(8)
+        .padding(12)
+        .frame(width: 260)
     }
 }

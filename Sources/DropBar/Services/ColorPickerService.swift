@@ -6,7 +6,7 @@ final class ColorPickerService {
     private var activeSampler: NSColorSampler?
 
     /// Opens the native macOS color sampler and copies the selected HEX color to the clipboard.
-    func pickColor(onComplete: @escaping @Sendable (String?) -> Void) {
+    func pickColor(onComplete: @escaping @MainActor (String?) -> Void) {
         let sampler = NSColorSampler()
         activeSampler = sampler
 
