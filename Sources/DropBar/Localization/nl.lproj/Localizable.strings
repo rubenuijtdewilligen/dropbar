@@ -38,3 +38,7 @@
 "status.savingRecording" = "Opname bewaren…";
 "status.recordingSaved" = "Opname bewaard in Films/DropBar";
 "error.recording" = "De opname is mislukt";
+"record.saveAsGIF" = "Opnames bewaren als GIF";
+"status.convertingToGIF" = "Omzetten naar GIF…";
+"error.gifTooLong" = "Te lang voor een GIF (max. 60 s). De MP4 staat in Films/DropBar";
+"error.gifFailed" = "GIF maken is mislukt. De MP4 staat in Films/DropBar";

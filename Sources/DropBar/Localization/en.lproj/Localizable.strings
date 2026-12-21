@@ -38,3 +38,7 @@
 "status.savingRecording" = "Saving recording…";
 "status.recordingSaved" = "Recording saved in Movies/DropBar";
 "error.recording" = "The recording failed";
+"record.saveAsGIF" = "Save recordings as GIF";
+"status.convertingToGIF" = "Converting to GIF…";
+"error.gifTooLong" = "Too long for a GIF (max 60 s). The MP4 is in Movies/DropBar";
+"error.gifFailed" = "GIF conversion failed. The MP4 is in Movies/DropBar";

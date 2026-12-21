@@ -3,7 +3,7 @@
 ## Planned
 
 - [x] Screen recording: full screen and selected area, no audio
-- [ ] GIF export
+- [x] GIF export
 - [ ] Settings with language picker (System / English / Nederlands)
 - [ ] Fix: re-importing a config reports it as imported
 - [ ] Better error messages for non-network errors

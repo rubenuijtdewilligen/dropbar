@@ -21,6 +21,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(autoUploadScreenshots, forKey: "autoUploadScreenshots") }
     }
 
+    var saveRecordingAsGIF = UserDefaults.standard.bool(forKey: "saveRecordingAsGIF") {
+        didSet { UserDefaults.standard.set(saveRecordingAsGIF, forKey: "saveRecordingAsGIF") }
+    }
+
     var uploaders: [StoredConfig] { configs.filter(\.config.supportsUpload) }
     var shorteners: [StoredConfig] { configs.filter(\.config.supportsURLShortening) }
 
@@ -168,7 +172,12 @@ final class AppModel {
         Task {
             defer { isBusy = false }
             do {
-                let file = try await recorder.stop()
+                var file = try await recorder.stop()
+
+                if saveRecordingAsGIF {
+                    status = .convertingToGIF
+                    file = try await GIFConverter.convert(file)
+                }
 
                 guard autoUploadScreenshots,
                     let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config
