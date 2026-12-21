@@ -14,6 +14,10 @@ struct MenuBarContentView: View {
 
             Divider()
 
+            CaptureSectionView(model: model)
+
+            Divider()
+
             Button {
                 model.pickColor()
             } label: {

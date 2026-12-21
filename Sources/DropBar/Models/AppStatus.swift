@@ -12,6 +12,9 @@ enum AppStatus: Equatable, Sendable {
     case shortening
     case uploading(String)
     case failed(RequestError)
+    case screenPermissionNeeded
+    case captureCancelled
+    case imageCopied
 
     var message: String {
         switch self {
@@ -37,6 +40,12 @@ enum AppStatus: Equatable, Sendable {
             String(localized: "status.uploading \(file)", bundle: L10n.bundle)
         case .failed(let error):
             error.message
+        case .screenPermissionNeeded:
+            String(localized: "status.screenPermission", bundle: L10n.bundle)
+        case .captureCancelled:
+            String(localized: "status.captureCancelled", bundle: L10n.bundle)
+        case .imageCopied:
+            String(localized: "status.imageCopied", bundle: L10n.bundle)
         }
     }
 }

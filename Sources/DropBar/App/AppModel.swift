@@ -16,6 +16,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(selectedShortenerID?.uuidString, forKey: Keys.shortener) }
     }
 
+    var autoUploadScreenshots = UserDefaults.standard.bool(forKey: "autoUploadScreenshots") {
+        didSet { UserDefaults.standard.set(autoUploadScreenshots, forKey: "autoUploadScreenshots") }
+    }
+
     var uploaders: [StoredConfig] { configs.filter(\.config.supportsUpload) }
     var shorteners: [StoredConfig] { configs.filter(\.config.supportsURLShortening) }
 
@@ -23,6 +27,7 @@ final class AppModel {
     @ObservationIgnored private let store = ConfigStore()
     @ObservationIgnored private let shortener = ShortenerService()
     @ObservationIgnored private let uploader = UploadService()
+    @ObservationIgnored private let screenshots = ScreenshotService()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -71,6 +76,47 @@ final class AppModel {
         status = .uploading(file.lastPathComponent)
         copyLink { [uploader] in
             try await uploader.upload(file, using: config)
+        }
+    }
+
+    func takeScreenshot(_ mode: ScreenshotMode) {
+        guard !isBusy else { return }
+        guard ScreenshotService.ensurePermission() else {
+            status = .screenPermissionNeeded
+            return
+        }
+
+        isBusy = true
+        Task {
+            defer { isBusy = false }
+            do {
+                // Give the menu window time to close.
+                try await Task.sleep(for: .milliseconds(300))
+
+                guard let file = try await screenshots.capture(mode) else {
+                    status = .captureCancelled
+                    return
+                }
+                defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+
+                try Clipboard.copyImage(at: file)
+
+                guard autoUploadScreenshots,
+                    let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config
+                else {
+                    status = .imageCopied
+                    return
+                }
+
+                status = .uploading(file.lastPathComponent)
+                let link = try await uploader.upload(file, using: config)
+                Clipboard.copy(link)
+                status = .copied(link)
+            } catch let error as RequestError {
+                status = .failed(error)
+            } catch {
+                status = .failed(.network(error.localizedDescription))
+            }
         }
     }
 

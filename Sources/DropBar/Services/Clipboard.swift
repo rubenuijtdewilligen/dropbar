@@ -17,4 +17,10 @@ enum Clipboard {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
+
+    static func copyImage(at file: URL) throws {
+        let data = try Data(contentsOf: file)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setData(data, forType: .png)
+    }
 }

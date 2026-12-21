@@ -24,3 +24,10 @@
 "menu.uploadFile" = "Upload File…";
 "status.uploading %@" = "Uploading %@…";
 "panel.uploadFile" = "Choose a file to upload";
+"capture.area" = "Capture Area";
+"capture.window" = "Capture Window";
+"capture.fullScreen" = "Capture Full Screen";
+"capture.autoUpload" = "Auto-upload screenshots";
+"status.screenPermission" = "Allow Screen Recording in System Settings, then restart DropBar";
+"status.captureCancelled" = "Screenshot cancelled";
+"status.imageCopied" = "Screenshot copied";
