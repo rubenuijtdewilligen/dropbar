@@ -25,6 +25,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(saveRecordingAsGIF, forKey: "saveRecordingAsGIF") }
     }
 
+    var language = L10n.language {
+        didSet { UserDefaults.standard.set(language.rawValue, forKey: L10n.languageKey) }
+    }
+
     var uploaders: [StoredConfig] { configs.filter(\.config.supportsUpload) }
     var shorteners: [StoredConfig] { configs.filter(\.config.supportsURLShortening) }
 
@@ -119,10 +123,8 @@ final class AppModel {
                 let link = try await uploader.upload(file, using: config)
                 Clipboard.copy(link)
                 status = .copied(link)
-            } catch let error as RequestError {
-                status = .failed(error)
             } catch {
-                status = .failed(.network(error.localizedDescription))
+                status = .failed(RequestError(error))
             }
         }
     }
@@ -159,7 +161,7 @@ final class AppModel {
                 status = .recording
             } catch {
                 isBusy = false
-                status = .failed(.network(error.localizedDescription))
+                status = .failed(RequestError(error))
             }
         }
     }
@@ -191,10 +193,8 @@ final class AppModel {
                 let link = try await uploader.upload(file, using: config)
                 Clipboard.copy(link)
                 status = .copied(link)
-            } catch let error as RequestError {
-                status = .failed(error)
             } catch {
-                status = .failed(.network(error.localizedDescription))
+                status = .failed(RequestError(error))
             }
         }
     }
@@ -204,16 +204,21 @@ final class AppModel {
         guard !urls.isEmpty else { return }
 
         var failedFile: String?
+        var count = 0
         for url in urls {
             do {
-                try store.importConfig(from: url)
+                if try store.importConfig(from: url) { count += 1 }
             } catch {
                 failedFile = url.lastPathComponent
             }
         }
 
         reloadConfigs()
-        status = failedFile.map { .importFailed($0) } ?? .imported(urls.count)
+        if let failedFile {
+            status = .importFailed(failedFile)
+        } else {
+            status = count == 0 ? .alreadyImported : .imported(count)
+        }
     }
 
     func removeConfig(_ stored: StoredConfig) {
@@ -235,10 +240,8 @@ final class AppModel {
                 let link = try await operation()
                 Clipboard.copy(link)
                 status = .copied(link)
-            } catch let error as RequestError {
-                status = .failed(error)
             } catch {
-                status = .failed(.network(error.localizedDescription))
+                status = .failed(RequestError(error))
             }
         }
     }

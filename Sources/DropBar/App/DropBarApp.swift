@@ -9,5 +9,10 @@ struct DropBarApp: App {
             MenuBarContentView(model: model)
         }
         .menuBarExtraStyle(.window)
+
+        Window(Text("settings.title", bundle: L10n.bundle), id: "settings") {
+            SettingsView(model: model)
+        }
+        .windowResizability(.contentSize)
     }
 }

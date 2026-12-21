@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ConfigSectionView: View {
     @Bindable var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -13,23 +15,14 @@ struct ConfigSectionView: View {
             }
 
             Button {
-                model.importConfigs()
+                dismiss()
+                openWindow(id: "settings")
+                NSApp.activate()
             } label: {
-                Text("config.import", bundle: L10n.bundle)
+                Text("menu.settings", bundle: L10n.bundle)
                     .frame(maxWidth: .infinity)
             }
-
-            if !model.configs.isEmpty {
-                Menu {
-                    ForEach(model.configs) { stored in
-                        Button(stored.config.displayName) {
-                            model.removeConfig(stored)
-                        }
-                    }
-                } label: {
-                    Text("config.remove", bundle: L10n.bundle)
-                }
-            }
+            .keyboardShortcut(",")
         }
     }
 

@@ -17,6 +17,7 @@ enum AppStatus: Equatable, Sendable {
     case imageCopied
     case recording, savingRecording, recordingSaved
     case convertingToGIF
+    case alreadyImported
 
     var message: String {
         switch self {
@@ -56,6 +57,8 @@ enum AppStatus: Equatable, Sendable {
                 String(localized: "status.recordingSaved", bundle: L10n.bundle)
             case .convertingToGIF:
                 String(localized: "status.convertingToGIF", bundle: L10n.bundle)
+            case .alreadyImported:
+                String(localized: "status.alreadyImported", bundle: L10n.bundle)
         }
     }
 }

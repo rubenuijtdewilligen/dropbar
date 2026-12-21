@@ -42,3 +42,12 @@
 "status.convertingToGIF" = "Converting to GIF…";
 "error.gifTooLong" = "Too long for a GIF (max 60 s). The MP4 is in Movies/DropBar";
 "error.gifFailed" = "GIF conversion failed. The MP4 is in Movies/DropBar";
+"menu.settings" = "Settings…";
+"settings.title" = "DropBar Settings";
+"settings.language" = "Language";
+"settings.system" = "System";
+"status.alreadyImported" = "Already imported";
+"error.unauthorized" = "Access denied. Check the token in your config";
+"error.tooLarge" = "The file is too large for the server";
+"error.network %@" = "Network error: %@";
+"error.file %@" = "File error: %@";

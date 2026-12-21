@@ -42,3 +42,12 @@
 "status.convertingToGIF" = "Omzetten naar GIF…";
 "error.gifTooLong" = "Te lang voor een GIF (max. 60 s). De MP4 staat in Films/DropBar";
 "error.gifFailed" = "GIF maken is mislukt. De MP4 staat in Films/DropBar";
+"menu.settings" = "Instellingen…";
+"settings.title" = "DropBar-instellingen";
+"settings.language" = "Taal";
+"settings.system" = "Systeem";
+"status.alreadyImported" = "Al geïmporteerd";
+"error.unauthorized" = "Geen toegang. Controleer het token in je config";
+"error.tooLarge" = "Het bestand is te groot voor de server";
+"error.network %@" = "Netwerkfout: %@";
+"error.file %@" = "Bestandsfout: %@";

@@ -58,5 +58,6 @@ struct MenuBarContentView: View {
         }
         .padding(12)
         .frame(width: 260)
+        .id(model.language)
     }
 }

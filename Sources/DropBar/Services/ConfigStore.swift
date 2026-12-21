@@ -18,13 +18,13 @@ struct ConfigStore: Sendable {
             }
     }
 
-    func importConfig(from source: URL) throws {
+    func importConfig(from source: URL) throws -> Bool {
         let data = try Data(contentsOf: source)
         // Validate before saving anything.
         _ = try JSONDecoder().decode(SxcuConfig.self, from: data)
 
         // Skip files that were already imported.
-        if storedFiles().contains(where: { (try? Data(contentsOf: $0)) == data }) { return }
+        if storedFiles().contains(where: { (try? Data(contentsOf: $0)) == data }) { return false }
 
         let fileManager = FileManager.default
         try fileManager.createDirectory(
@@ -36,6 +36,8 @@ struct ConfigStore: Sendable {
         try data.write(to: destination, options: .atomic)
         // Configs contain API tokens: readable by the current user only.
         try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: destination.path)
+
+        return true
     }
 
     func remove(id: UUID) throws {
