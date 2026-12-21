@@ -4,3 +4,12 @@
 "status.colorCancelled" = "Kleurkeuze geannuleerd";
 "menu.pickColor" = "Kleur kiezen";
 "menu.quit" = "Stop DropBar";
+"status.imported %lld" = "Configs geïmporteerd: %lld";
+"status.importFailed %@" = "Kan %@ niet importeren";
+"status.removed %@" = "%@ verwijderd";
+"status.removeFailed %@" = "Kan %@ niet verwijderen";
+"panel.importConfigs" = "Kies ShareX-configs (.sxcu)";
+"config.uploader" = "Uploader";
+"config.shortener" = "URL-verkorter";
+"config.import" = "Config importeren…";
+"config.remove" = "Config verwijderen";

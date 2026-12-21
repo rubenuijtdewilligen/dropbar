@@ -4,3 +4,12 @@
 "status.colorCancelled" = "Color selection cancelled";
 "menu.pickColor" = "Pick Color";
 "menu.quit" = "Quit DropBar";
+"status.imported %lld" = "Configs imported: %lld";
+"status.importFailed %@" = "Could not import %@";
+"status.removed %@" = "Removed %@";
+"status.removeFailed %@" = "Could not remove %@";
+"panel.importConfigs" = "Choose ShareX configs (.sxcu)";
+"config.uploader" = "Uploader";
+"config.shortener" = "Shortener";
+"config.import" = "Import Config…";
+"config.remove" = "Remove Config";

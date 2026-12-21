@@ -23,6 +23,10 @@ struct MenuBarContentView: View {
 
             Divider()
 
+            ConfigSectionView(model: model)
+
+            Divider()
+
             Button {
                 NSApplication.shared.terminate(nil)
             } label: {
