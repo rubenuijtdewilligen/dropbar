@@ -1,9 +1,8 @@
-<h1>
-  <img src="docs/logo.png" alt="" width="56" align="center">
-  DropBar
-</h1>
-
-A lightweight native macOS menu bar utility inspired by ShareX, supporting `.sxcu` custom uploader/URL-shortener configurations (such as [Zipline](https://zipline.diced.sh/)), screenshots, screen recordings, GIFs, and color picking.
+<div align="center">
+  <img src="docs/logo.png" alt="DropBar logo" width="80">
+  <h1>DropBar</h1>
+  <p>A lightweight native macOS menu bar utility inspired by ShareX, supporting <code>.sxcu</code> custom uploader/URL-shortener configurations (such as <a href="https://zipline.diced.sh/">Zipline</a>), screenshots, screen recordings, GIFs, and color picking.</p>
+</div>
 
 ## Features
 
