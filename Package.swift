@@ -14,6 +14,11 @@ let package = Package(
             resources: [
                 .process("Localization")
             ]
+        ),
+        .testTarget(
+            name: "DropBarTests",
+            dependencies: ["DropBar"],
+            path: "Tests/DropBarTests"
         )
     ]
 )

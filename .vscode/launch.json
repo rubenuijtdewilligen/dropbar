@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:dropbar}",
+      "name": "Debug DropBar",
+      "target": "DropBar",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug DropBar"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:dropbar}",
+      "name": "Release DropBar",
+      "target": "DropBar",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release DropBar"
+    }
+  ]
+}

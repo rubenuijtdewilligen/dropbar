@@ -5,11 +5,13 @@ enum AppStatus: Equatable, Sendable {
     case pickingColor
     case copied(String)
     case colorCancelled
-
     case imported(Int)
     case importFailed(String)
     case removed(String)
     case removeFailed(String)
+    case shortening
+    case shortened(String)
+    case failed(RequestError)
 
     var message: String {
         switch self {
@@ -21,7 +23,6 @@ enum AppStatus: Equatable, Sendable {
             String(localized: "status.copied \(value)", bundle: L10n.bundle)
         case .colorCancelled:
             String(localized: "status.colorCancelled", bundle: L10n.bundle)
-        
         case .imported(let count):
             String(localized: "status.imported \(count)", bundle: L10n.bundle)
         case .importFailed(let file):
@@ -30,6 +31,12 @@ enum AppStatus: Equatable, Sendable {
             String(localized: "status.removed \(name)", bundle: L10n.bundle)
         case .removeFailed(let name):
             String(localized: "status.removeFailed \(name)", bundle: L10n.bundle)
+        case .shortening:
+            String(localized: "status.shortening", bundle: L10n.bundle)
+        case .shortened(let link):
+            String(localized: "status.copied \(link)", bundle: L10n.bundle)
+        case .failed(let error):
+            error.message
         }
     }
 }

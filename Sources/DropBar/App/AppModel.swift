@@ -6,6 +6,7 @@ import Observation
 final class AppModel {
     private(set) var status: AppStatus = .ready
     private(set) var configs: [StoredConfig] = []
+    private(set) var isShortening = false
 
     var selectedUploaderID: UUID? {
         didSet { UserDefaults.standard.set(selectedUploaderID?.uuidString, forKey: Keys.uploader) }
@@ -20,6 +21,7 @@ final class AppModel {
 
     @ObservationIgnored private let colorPicker = ColorPickerService()
     @ObservationIgnored private let store = ConfigStore()
+    @ObservationIgnored private let shortener = ShortenerService()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -39,6 +41,34 @@ final class AppModel {
                 self?.status = .copied(hex)
             } else {
                 self?.status = .colorCancelled
+            }
+        }
+    }
+
+
+    func shortenClipboardURL() {
+        guard !isShortening,
+            let config = shorteners.first(where: { $0.id == selectedShortenerID })?.config
+        else { return }
+
+        guard let link = Clipboard.webURL() else {
+            status = .failed(.invalidClipboard)
+            return
+        }
+
+        isShortening = true
+        status = .shortening
+
+        Task {
+            defer { isShortening = false }
+            do {
+                let shortLink = try await shortener.shorten(link, using: config)
+                Clipboard.copy(shortLink)
+                status = .shortened(shortLink)
+            } catch let error as RequestError {
+                status = .failed(error)
+            } catch {
+                status = .failed(.network(error.localizedDescription))
             }
         }
     }

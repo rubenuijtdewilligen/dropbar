@@ -21,6 +21,14 @@ struct MenuBarContentView: View {
                     .frame(maxWidth: .infinity)
             }
 
+            Button {
+                model.shortenClipboardURL()
+            } label: {
+                Text("menu.shortenURL", bundle: L10n.bundle)
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(model.selectedShortenerID == nil || model.isShortening)
+
             Divider()
 
             ConfigSectionView(model: model)

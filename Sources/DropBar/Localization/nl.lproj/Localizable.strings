@@ -13,3 +13,11 @@
 "config.shortener" = "URL-verkorter";
 "config.import" = "Config importeren…";
 "config.remove" = "Config verwijderen";
+"menu.shortenURL" = "URL van klembord verkorten";
+"status.shortening" = "URL verkorten…";
+"error.invalidClipboard" = "Het klembord bevat geen web-URL";
+"error.invalidRequestURL" = "De config heeft een ongeldige request-URL";
+"error.unsupportedBody %@" = "Niet-ondersteund bodytype: %@";
+"error.http %lld" = "Server gaf foutcode %lld";
+"error.missingValue %@" = "Ontbreekt in antwoord: %@";
+"error.emptyResponse" = "De server gaf een leeg resultaat";

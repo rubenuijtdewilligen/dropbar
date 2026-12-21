@@ -13,3 +13,11 @@
 "config.shortener" = "Shortener";
 "config.import" = "Import Config…";
 "config.remove" = "Remove Config";
+"menu.shortenURL" = "Shorten Clipboard URL";
+"status.shortening" = "Shortening URL…";
+"error.invalidClipboard" = "The clipboard has no web URL";
+"error.invalidRequestURL" = "The config has an invalid request URL";
+"error.unsupportedBody %@" = "Unsupported body type: %@";
+"error.http %lld" = "Server returned error %lld";
+"error.missingValue %@" = "Response is missing: %@";
+"error.emptyResponse" = "The server returned an empty result";
