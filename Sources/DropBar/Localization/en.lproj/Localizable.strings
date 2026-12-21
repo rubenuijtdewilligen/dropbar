@@ -21,3 +21,6 @@
 "error.http %lld" = "Server returned error %lld";
 "error.missingValue %@" = "Response is missing: %@";
 "error.emptyResponse" = "The server returned an empty result";
+"menu.uploadFile" = "Upload File…";
+"status.uploading %@" = "Uploading %@…";
+"panel.uploadFile" = "Choose a file to upload";

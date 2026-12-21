@@ -21,3 +21,6 @@
 "error.http %lld" = "Server gaf foutcode %lld";
 "error.missingValue %@" = "Ontbreekt in antwoord: %@";
 "error.emptyResponse" = "De server gaf een leeg resultaat";
+"menu.uploadFile" = "Bestand uploaden…";
+"status.uploading %@" = "%@ uploaden…";
+"panel.uploadFile" = "Kies een bestand om te uploaden";

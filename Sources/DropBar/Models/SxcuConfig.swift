@@ -11,6 +11,7 @@ struct SxcuConfig: Codable, Equatable, Sendable {
     var body: String?
     var fileFormName: String?
     var data: String?
+    var arguments: [String: String]?
 
     enum CodingKeys: String, CodingKey {
         case version = "Version"
@@ -23,6 +24,7 @@ struct SxcuConfig: Codable, Equatable, Sendable {
         case body = "Body"
         case fileFormName = "FileFormName"
         case data = "Data"
+        case arguments = "Arguments"
     }
 
     var displayName: String {

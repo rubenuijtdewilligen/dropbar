@@ -22,12 +22,20 @@ struct MenuBarContentView: View {
             }
 
             Button {
+                model.uploadFile()
+            } label: {
+                Text("menu.uploadFile", bundle: L10n.bundle)
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(model.selectedUploaderID == nil || model.isBusy)
+
+            Button {
                 model.shortenClipboardURL()
             } label: {
                 Text("menu.shortenURL", bundle: L10n.bundle)
                     .frame(maxWidth: .infinity)
             }
-            .disabled(model.selectedShortenerID == nil || model.isShortening)
+            .disabled(model.selectedShortenerID == nil || model.isBusy)
 
             Divider()
 

@@ -10,7 +10,7 @@ enum AppStatus: Equatable, Sendable {
     case removed(String)
     case removeFailed(String)
     case shortening
-    case shortened(String)
+    case uploading(String)
     case failed(RequestError)
 
     var message: String {
@@ -33,8 +33,8 @@ enum AppStatus: Equatable, Sendable {
             String(localized: "status.removeFailed \(name)", bundle: L10n.bundle)
         case .shortening:
             String(localized: "status.shortening", bundle: L10n.bundle)
-        case .shortened(let link):
-            String(localized: "status.copied \(link)", bundle: L10n.bundle)
+        case .uploading(let file):
+            String(localized: "status.uploading \(file)", bundle: L10n.bundle)
         case .failed(let error):
             error.message
         }

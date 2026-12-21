@@ -6,7 +6,7 @@ import Observation
 final class AppModel {
     private(set) var status: AppStatus = .ready
     private(set) var configs: [StoredConfig] = []
-    private(set) var isShortening = false
+    private(set) var isBusy = false
 
     var selectedUploaderID: UUID? {
         didSet { UserDefaults.standard.set(selectedUploaderID?.uuidString, forKey: Keys.uploader) }
@@ -22,6 +22,7 @@ final class AppModel {
     @ObservationIgnored private let colorPicker = ColorPickerService()
     @ObservationIgnored private let store = ConfigStore()
     @ObservationIgnored private let shortener = ShortenerService()
+    @ObservationIgnored private let uploader = UploadService()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -45,10 +46,9 @@ final class AppModel {
         }
     }
 
-
     func shortenClipboardURL() {
-        guard !isShortening,
-            let config = shorteners.first(where: { $0.id == selectedShortenerID })?.config
+        guard !isBusy,
+              let config = shorteners.first(where: { $0.id == selectedShortenerID })?.config
         else { return }
 
         guard let link = Clipboard.webURL() else {
@@ -56,25 +56,26 @@ final class AppModel {
             return
         }
 
-        isShortening = true
         status = .shortening
+        copyLink { [shortener] in
+            try await shortener.shorten(link, using: config)
+        }
+    }
 
-        Task {
-            defer { isShortening = false }
-            do {
-                let shortLink = try await shortener.shorten(link, using: config)
-                Clipboard.copy(shortLink)
-                status = .shortened(shortLink)
-            } catch let error as RequestError {
-                status = .failed(error)
-            } catch {
-                status = .failed(.network(error.localizedDescription))
-            }
+    func uploadFile() {
+        guard !isBusy,
+              let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config,
+              let file = OpenPanel.chooseUploadFile()
+        else { return }
+
+        status = .uploading(file.lastPathComponent)
+        copyLink { [uploader] in
+            try await uploader.upload(file, using: config)
         }
     }
 
     func importConfigs() {
-        let urls = ConfigOpenPanel.chooseFiles()
+        let urls = OpenPanel.chooseConfigs()
         guard !urls.isEmpty else { return }
 
         var failedFile: String?
@@ -98,6 +99,23 @@ final class AppModel {
             status = .removeFailed(stored.config.displayName)
         }
         reloadConfigs()
+    }
+
+    /// Runs a request and copies the resulting link to the clipboard.
+    private func copyLink(from operation: @escaping @Sendable () async throws -> String) {
+        isBusy = true
+        Task {
+            defer { isBusy = false }
+            do {
+                let link = try await operation()
+                Clipboard.copy(link)
+                status = .copied(link)
+            } catch let error as RequestError {
+                status = .failed(error)
+            } catch {
+                status = .failed(.network(error.localizedDescription))
+            }
+        }
     }
 
     private func reloadConfigs() {
