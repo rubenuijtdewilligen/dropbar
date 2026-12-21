@@ -15,6 +15,7 @@ enum AppStatus: Equatable, Sendable {
     case screenPermissionNeeded
     case captureCancelled
     case imageCopied
+    case recording, savingRecording, recordingSaved
 
     var message: String {
         switch self {
@@ -46,6 +47,12 @@ enum AppStatus: Equatable, Sendable {
             String(localized: "status.captureCancelled", bundle: L10n.bundle)
         case .imageCopied:
             String(localized: "status.imageCopied", bundle: L10n.bundle)
+        case .recording:
+            String(localized: "status.recording", bundle: L10n.bundle)
+        case .savingRecording:
+            String(localized: "status.savingRecording", bundle: L10n.bundle)
+        case .recordingSaved:
+            String(localized: "status.recordingSaved", bundle: L10n.bundle)
         }
     }
 }

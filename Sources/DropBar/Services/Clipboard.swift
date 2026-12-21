@@ -23,4 +23,9 @@ enum Clipboard {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setData(data, forType: .png)
     }
+
+    static func copyFile(_ file: URL) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.writeObjects([file as NSURL])
+    }
 }

@@ -27,7 +27,14 @@
 "capture.area" = "Capture Area";
 "capture.window" = "Capture Window";
 "capture.fullScreen" = "Capture Full Screen";
-"capture.autoUpload" = "Auto-upload screenshots";
+"capture.autoUpload" = "Auto-upload captures";
 "status.screenPermission" = "Allow Screen Recording in System Settings, then restart DropBar";
-"status.captureCancelled" = "Screenshot cancelled";
+"status.captureCancelled" = "Capture cancelled";
 "status.imageCopied" = "Screenshot copied";
+"record.area" = "Record Area";
+"record.fullScreen" = "Record Full Screen";
+"record.stop" = "Stop Recording";
+"status.recording" = "Recording…";
+"status.savingRecording" = "Saving recording…";
+"status.recordingSaved" = "Recording saved in Movies/DropBar";
+"error.recording" = "The recording failed";

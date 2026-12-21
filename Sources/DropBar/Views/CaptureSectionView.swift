@@ -10,6 +10,20 @@ struct CaptureSectionView: View {
             button("capture.window", mode: .window)
             button("capture.fullScreen", mode: .fullScreen)
 
+            if model.isRecording {
+                Button {
+                    model.stopRecording()
+                } label: {
+                    Text("record.stop", bundle: L10n.bundle)
+                        .frame(maxWidth: .infinity)
+                }
+                .tint(.red)
+                .buttonStyle(.borderedProminent)
+            } else {
+                recordButton("record.area", selectingArea: true)
+                recordButton("record.fullScreen", selectingArea: false)
+            }
+
             Toggle(isOn: $model.autoUploadScreenshots) {
                 Text("capture.autoUpload", bundle: L10n.bundle)
             }
@@ -22,6 +36,17 @@ struct CaptureSectionView: View {
         Button {
             dismiss()
             model.takeScreenshot(mode)
+        } label: {
+            Text(title, bundle: L10n.bundle)
+                .frame(maxWidth: .infinity)
+        }
+        .disabled(model.isBusy)
+    }
+
+    private func recordButton(_ title: LocalizedStringKey, selectingArea: Bool) -> some View {
+        Button {
+            dismiss()
+            model.startRecording(selectingArea: selectingArea)
         } label: {
             Text(title, bundle: L10n.bundle)
                 .frame(maxWidth: .infinity)

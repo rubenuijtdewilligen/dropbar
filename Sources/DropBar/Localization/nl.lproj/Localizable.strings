@@ -27,7 +27,14 @@
 "capture.area" = "Gebied vastleggen";
 "capture.window" = "Venster vastleggen";
 "capture.fullScreen" = "Volledig scherm vastleggen";
-"capture.autoUpload" = "Screenshots automatisch uploaden";
+"capture.autoUpload" = "Opnames automatisch uploaden";
 "status.screenPermission" = "Sta schermopname toe in Systeeminstellingen en herstart DropBar";
-"status.captureCancelled" = "Screenshot geannuleerd";
+"status.captureCancelled" = "Vastleggen geannuleerd";
 "status.imageCopied" = "Screenshot gekopieerd";
+"record.area" = "Gebied opnemen";
+"record.fullScreen" = "Volledig scherm opnemen";
+"record.stop" = "Opname stoppen";
+"status.recording" = "Opnemen…";
+"status.savingRecording" = "Opname bewaren…";
+"status.recordingSaved" = "Opname bewaard in Films/DropBar";
+"error.recording" = "De opname is mislukt";

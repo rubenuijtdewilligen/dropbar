@@ -19,16 +19,20 @@ struct ScreenshotService: Sendable {
         CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess()
     }
 
+    static func fileName(_ fileExtension: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return "DropBar-\(formatter.string(from: .now)).\(fileExtension)"
+    }
+
     /// Returns a PNG in its own temporary folder, or nil if the user cancels.
     func capture(_ mode: ScreenshotMode) async throws -> URL? {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "DropBar-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let file = folder.appending(path: "DropBar-\(formatter.string(from: .now)).png")
+        let file = folder.appending(path: Self.fileName("png"))
 
         let process = Process()
         process.executableURL = URL(filePath: "/usr/sbin/screencapture")

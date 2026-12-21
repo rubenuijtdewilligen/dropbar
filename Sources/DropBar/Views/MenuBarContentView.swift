@@ -54,6 +54,7 @@ struct MenuBarContentView: View {
                     .frame(maxWidth: .infinity)
             }
             .keyboardShortcut("q")
+            .disabled(model.isRecording)
         }
         .padding(12)
         .frame(width: 260)

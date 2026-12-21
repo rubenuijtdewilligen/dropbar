@@ -7,6 +7,7 @@ final class AppModel {
     private(set) var status: AppStatus = .ready
     private(set) var configs: [StoredConfig] = []
     private(set) var isBusy = false
+    private(set) var isRecording = false
 
     var selectedUploaderID: UUID? {
         didSet { UserDefaults.standard.set(selectedUploaderID?.uuidString, forKey: Keys.uploader) }
@@ -28,6 +29,8 @@ final class AppModel {
     @ObservationIgnored private let shortener = ShortenerService()
     @ObservationIgnored private let uploader = UploadService()
     @ObservationIgnored private let screenshots = ScreenshotService()
+    @ObservationIgnored private let recorder = ScreenRecorder()
+    @ObservationIgnored private let areaSelector = AreaSelector()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -105,6 +108,73 @@ final class AppModel {
                     let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config
                 else {
                     status = .imageCopied
+                    return
+                }
+
+                status = .uploading(file.lastPathComponent)
+                let link = try await uploader.upload(file, using: config)
+                Clipboard.copy(link)
+                status = .copied(link)
+            } catch let error as RequestError {
+                status = .failed(error)
+            } catch {
+                status = .failed(.network(error.localizedDescription))
+            }
+        }
+    }
+
+    func startRecording(selectingArea: Bool) {
+        guard !isBusy else { return }
+        guard ScreenshotService.ensurePermission() else {
+            status = .screenPermissionNeeded
+            return
+        }
+
+        isBusy = true
+
+        let onInterrupted: @Sendable () -> Void = { [weak self] in
+            Task { @MainActor [weak self] in self?.stopRecording() }
+        }
+
+        Task {
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+
+                var area: CGRect?
+                if selectingArea {
+                    guard let selected = await areaSelector.select() else {
+                        status = .captureCancelled
+                        isBusy = false
+                        return
+                    }
+                    area = selected
+                }
+
+                try await recorder.start(area: area, onInterrupted: onInterrupted)
+                isRecording = true
+                status = .recording
+            } catch {
+                isBusy = false
+                status = .failed(.network(error.localizedDescription))
+            }
+        }
+    }
+
+    func stopRecording() {
+        guard isRecording else { return }
+        isRecording = false
+        status = .savingRecording
+
+        Task {
+            defer { isBusy = false }
+            do {
+                let file = try await recorder.stop()
+
+                guard autoUploadScreenshots,
+                    let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config
+                else {
+                    Clipboard.copyFile(file)
+                    status = .recordingSaved
                     return
                 }
 

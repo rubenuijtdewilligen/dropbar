@@ -2,7 +2,7 @@
 
 ## Planned
 
-- [ ] Screen recording: full screen and selected area, no audio
+- [x] Screen recording: full screen and selected area, no audio
 - [ ] GIF export
 - [ ] Settings with language picker (System / English / Nederlands)
 - [ ] Fix: re-importing a config reports it as imported
@@ -14,4 +14,5 @@
 - [ ] System audio in recordings
 - [ ] Microphone in recordings
 - [ ] Window recording
+- [ ] Setting: darken the screen outside the recorded area while recording
 - [ ] Use uploads and URL shortening while recording
