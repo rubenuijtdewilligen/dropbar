@@ -81,6 +81,9 @@ struct SettingsView: View {
                 .onChange(of: customURL) { _, _ in
                     applyDestination()
                 }
+                .onChange(of: model.pasteConfig) { _, newConfig in
+                    syncFromModel(newConfig)
+                }
             }
 
             Text(model.status.message)
@@ -107,6 +110,22 @@ struct SettingsView: View {
             model.pasteConfig = trimmed.isEmpty
                 ? nil
                 : PasteConfig(baseURL: trimmed, viewBaseURL: nil)
+        }
+    }
+
+    private func syncFromModel(_ config: PasteConfig?) {
+        if let config {
+            let normalized = config.normalizedBaseURL
+            if normalized == "https://api.pastes.dev" || normalized == "https://pastes.dev" {
+                destination = .official
+                customURL = ""
+            } else {
+                destination = .custom
+                customURL = config.baseURL
+            }
+        } else {
+            destination = .uploader
+            customURL = ""
         }
     }
 }

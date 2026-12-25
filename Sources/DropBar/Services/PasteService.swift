@@ -111,7 +111,10 @@ struct PasteService: Sendable {
 
     func upload(_ file: URL, using config: PasteConfig) async throws -> String {
         let base = config.normalizedBaseURL
-        guard !base.isEmpty, let endpoint = URL(string: "\(base)/post") else {
+        guard !base.isEmpty,
+              let endpoint = URL(string: "\(base)/post"),
+              endpoint.host != nil
+        else {
             throw RequestError.invalidRequestURL
         }
 
