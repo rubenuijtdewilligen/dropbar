@@ -17,6 +17,7 @@ final class ScreenRecorder {
         area: CGRect? = nil,
         windowID: CGWindowID? = nil,
         includeOwnApp: Bool = false,
+        includeSystemAudio: Bool = false,
         onInterrupted: @escaping @Sendable () -> Void
     ) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
@@ -51,6 +52,11 @@ final class ScreenRecorder {
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30)
         configuration.queueDepth = 6
         configuration.showsCursor = true
+        configuration.capturesAudio = includeSystemAudio
+        if includeSystemAudio {
+            configuration.sampleRate = 48_000
+            configuration.channelCount = 2
+        }
 
         let folder = URL.moviesDirectory.appending(path: "DropBar", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -59,10 +65,14 @@ final class ScreenRecorder {
             file: folder.appending(path: ScreenshotService.fileName("mp4")),
             width: size.width,
             height: size.height,
+            capturesAudio: includeSystemAudio,
             onInterrupted: onInterrupted
         )
         let stream = SCStream(filter: filter, configuration: configuration, delegate: writer)
         try stream.addStreamOutput(writer, type: .screen, sampleHandlerQueue: writer.queue)
+        if includeSystemAudio {
+            try stream.addStreamOutput(writer, type: .audio, sampleHandlerQueue: writer.queue)
+        }
         try await stream.startCapture()
 
         self.writer = writer
@@ -92,36 +102,73 @@ private final class RecordingWriter: NSObject, SCStreamOutput, SCStreamDelegate,
 
     private let file: URL
     private let writer: AVAssetWriter
-    private let input: AVAssetWriterInput
+    private let videoInput: AVAssetWriterInput
+    private let audioInput: AVAssetWriterInput?
     private let onInterrupted: @Sendable () -> Void
     private var lastFrame: CMSampleBuffer?
 
-    init(file: URL, width: Int, height: Int, onInterrupted: @escaping @Sendable () -> Void) throws {
+    init(
+        file: URL,
+        width: Int,
+        height: Int,
+        capturesAudio: Bool,
+        onInterrupted: @escaping @Sendable () -> Void
+    ) throws {
         self.file = file
         self.onInterrupted = onInterrupted
         writer = try AVAssetWriter(outputURL: file, fileType: .mp4)
-        input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+
+        let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: width,
             AVVideoHeightKey: height,
         ])
-        input.expectsMediaDataInRealTime = true
-        writer.add(input)
+        video.expectsMediaDataInRealTime = true
+        writer.add(video)
+        self.videoInput = video
+
+        if capturesAudio {
+            let audio = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+                AVFormatIDKey: kAudioFormatMPEG4AAC,
+                AVSampleRateKey: 48_000,
+                AVNumberOfChannelsKey: 2,
+                AVEncoderBitRateKey: 128_000,
+            ])
+            audio.expectsMediaDataInRealTime = true
+            writer.add(audio)
+            self.audioInput = audio
+        } else {
+            self.audioInput = nil
+        }
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, buffer.isValid,
-              let info = CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false)
-                  as? [[SCStreamFrameInfo: Any]],
-              let status = info.first?[.status] as? Int,
-              SCFrameStatus(rawValue: status) == .complete
-        else { return }
+        guard buffer.isValid else { return }
 
         if writer.status == .unknown, writer.startWriting() {
             writer.startSession(atSourceTime: buffer.presentationTimeStamp)
         }
-        if writer.status == .writing, input.isReadyForMoreMediaData, input.append(buffer) {
-            lastFrame = buffer
+        guard writer.status == .writing else { return }
+
+        switch type {
+        case .screen:
+            guard let info = CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: false)
+                      as? [[SCStreamFrameInfo: Any]],
+                  let status = info.first?[.status] as? Int,
+                  SCFrameStatus(rawValue: status) == .complete
+            else { return }
+
+            if videoInput.isReadyForMoreMediaData, videoInput.append(buffer) {
+                lastFrame = buffer
+            }
+        case .audio:
+            if let audioInput, audioInput.isReadyForMoreMediaData {
+                audioInput.append(buffer)
+            }
+        case .microphone:
+            break
+        @unknown default:
+            break
         }
     }
 
@@ -136,16 +183,16 @@ private final class RecordingWriter: NSObject, SCStreamOutput, SCStreamDelegate,
                     continuation.resume(throwing: RecordingError())
                     return
                 }
-                // A still screen sends no new frames, so repeat the last one to keep the full duration.
                 let now = CMClockGetTime(CMClockGetHostTimeClock())
                 let timing = CMSampleTimingInfo(
                     duration: .invalid, presentationTimeStamp: now, decodeTimeStamp: .invalid
                 )
-                if input.isReadyForMoreMediaData,
+                if videoInput.isReadyForMoreMediaData,
                    let copy = try? CMSampleBuffer(copying: lastFrame, withNewTiming: [timing]) {
-                    input.append(copy)
+                    videoInput.append(copy)
                 }
-                input.markAsFinished()
+                videoInput.markAsFinished()
+                audioInput?.markAsFinished()
                 writer.finishWriting { [self] in
                     if writer.status == .completed {
                         continuation.resume(returning: file)

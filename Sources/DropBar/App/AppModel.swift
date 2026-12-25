@@ -38,6 +38,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(dimOutsideRecordingArea, forKey: "dimOutsideRecordingArea") }
     }
 
+    var recordSystemAudio = UserDefaults.standard.bool(forKey: "recordSystemAudio") {
+        didSet { UserDefaults.standard.set(recordSystemAudio, forKey: "recordSystemAudio") }
+    }
+
     var language = L10n.language {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: L10n.languageKey) }
     }
@@ -186,6 +190,7 @@ final class AppModel {
                     area: area,
                     windowID: windowID,
                     includeOwnApp: includeDropBarInRecordings,
+                    includeSystemAudio: recordSystemAudio,
                     onInterrupted: onInterrupted
                 )
                 if let area, dimOutsideRecordingArea {
