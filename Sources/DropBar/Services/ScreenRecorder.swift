@@ -13,15 +13,17 @@ final class ScreenRecorder {
     private var writer: RecordingWriter?
 
     /// `area` is in points, measured from the top left of the main display.
-    func start(area: CGRect?, onInterrupted: @escaping @Sendable () -> Void) async throws {
+    func start(area: CGRect?, includeOwnApp: Bool = false, onInterrupted: @escaping @Sendable () -> Void) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() })
         else { throw RecordingError() }
 
-        let ownApps = content.applications.filter {
-            $0.processID == ProcessInfo.processInfo.processIdentifier
-        }
-        let filter = SCContentFilter(display: display, excludingApplications: ownApps, exceptingWindows: [])
+        let excludedApps = includeOwnApp
+            ? []
+            : content.applications.filter {
+                $0.processID == ProcessInfo.processInfo.processIdentifier
+            }
+        let filter = SCContentFilter(display: display, excludingApplications: excludedApps, exceptingWindows: [])
 
         let points = area?.size ?? filter.contentRect.size
         let size = Self.outputSize(points: points, scale: CGFloat(filter.pointPixelScale))

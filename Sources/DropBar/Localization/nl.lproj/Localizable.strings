@@ -51,3 +51,4 @@
 "error.tooLarge" = "Het bestand is te groot voor de server";
 "error.network %@" = "Netwerkfout: %@";
 "error.file %@" = "Bestandsfout: %@";
+"record.includeDropBar" = "DropBar opnemen in opnames";

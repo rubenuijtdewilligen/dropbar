@@ -51,3 +51,4 @@
 "error.tooLarge" = "The file is too large for the server";
 "error.network %@" = "Network error: %@";
 "error.file %@" = "File error: %@";
+"record.includeDropBar" = "Include DropBar in recordings";

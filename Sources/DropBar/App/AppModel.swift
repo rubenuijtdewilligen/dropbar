@@ -25,6 +25,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(saveRecordingAsGIF, forKey: "saveRecordingAsGIF") }
     }
 
+    var includeDropBarInRecordings = UserDefaults.standard.bool(forKey: "includeDropBarInRecordings") {
+        didSet { UserDefaults.standard.set(includeDropBarInRecordings, forKey: "includeDropBarInRecordings") }
+    }
+
     var language = L10n.language {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: L10n.languageKey) }
     }
@@ -156,7 +160,11 @@ final class AppModel {
                     area = selected
                 }
 
-                try await recorder.start(area: area, onInterrupted: onInterrupted)
+                try await recorder.start(
+                    area: area,
+                    includeOwnApp: includeDropBarInRecordings,
+                    onInterrupted: onInterrupted
+                )
                 isRecording = true
                 status = .recording
             } catch {

@@ -30,6 +30,11 @@ struct CaptureSectionView: View {
             }
             .toggleStyle(.switch)
 
+            Toggle(isOn: $model.includeDropBarInRecordings) {
+                Text("record.includeDropBar", bundle: L10n.bundle)
+            }
+            .toggleStyle(.switch)
+
             Toggle(isOn: $model.autoUploadScreenshots) {
                 Text("capture.autoUpload", bundle: L10n.bundle)
             }
