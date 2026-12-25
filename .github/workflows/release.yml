@@ -27,8 +27,20 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           ditto -c -k --sequesterRsrc --keepParent dist/DropBar.app "DropBar-${VERSION}-macOS.zip"
 
+      - name: Check release notes
+        id: notes
+        run: |
+          NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "path=$NOTES" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: DropBar-*-macOS.zip
-          generate_release_notes: true
+          body_path: ${{ steps.notes.outputs.exists == 'true' && steps.notes.outputs.path || '' }}
+          generate_release_notes: ${{ steps.notes.outputs.exists != 'true' }}
