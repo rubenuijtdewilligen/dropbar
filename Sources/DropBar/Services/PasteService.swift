@@ -31,7 +31,11 @@ struct PasteConfig: Codable, Equatable, Sendable {
 }
 
 struct PasteService: Sendable {
-    private let session = URLSession(configuration: .ephemeral)
+    private let session: URLSession
+
+    init(session: URLSession = URLSession(configuration: .ephemeral)) {
+        self.session = session
+    }
 
     static let codeExtensions: Set<String> = [
         "c", "h", "cpp", "cc", "cxx", "hpp", "m", "mm", "swift",
