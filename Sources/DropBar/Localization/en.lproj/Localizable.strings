@@ -46,6 +46,10 @@
 "settings.title" = "DropBar Settings";
 "settings.language" = "Language";
 "settings.system" = "System";
+"settings.paste.title" = "Code Uploader";
+"settings.paste.uploader" = "Default uploader (.sxcu config)";
+"settings.paste.custom" = "Custom pastes.dev instance";
+"settings.paste.url" = "Instance URL";
 "status.alreadyImported" = "Already imported";
 "error.unauthorized" = "Access denied. Check the token in your config";
 "error.tooLarge" = "The file is too large for the server";

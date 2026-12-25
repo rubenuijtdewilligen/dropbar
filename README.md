@@ -8,6 +8,7 @@
 
 - Screenshots (area, window, full screen) and recordings (area, full screen) as MP4 or GIF
 - File uploads and URL shortening with `.sxcu` configs
+- Optional code file uploads to a [paste](https://github.com/lucko/paste)-compatible instance
 - Color picker that copies `#RRGGBB`
 - Language options: English or Dutch
 
