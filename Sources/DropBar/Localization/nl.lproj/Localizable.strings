@@ -55,3 +55,4 @@
 "record.dimOutsideArea" = "Scherm buiten opnamegebied verduisteren";
 "record.window" = "Venster opnemen";
 "record.systemAudio" = "Systeemgeluid opnemen";
+"record.microphone" = "Microfoon opnemen";

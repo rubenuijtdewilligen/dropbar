@@ -55,3 +55,4 @@
 "record.dimOutsideArea" = "Dim screen outside recorded area";
 "record.window" = "Record Window";
 "record.systemAudio" = "Record system audio";
+"record.microphone" = "Record microphone";
