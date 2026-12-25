@@ -41,6 +41,11 @@ struct CaptureSectionView: View {
             }
             .toggleStyle(.switch)
 
+            Toggle(isOn: $model.recordSystemAudio) {
+                Text("record.systemAudio", bundle: L10n.bundle)
+            }
+            .toggleStyle(.switch)
+
             Toggle(isOn: $model.autoUploadScreenshots) {
                 Text("capture.autoUpload", bundle: L10n.bundle)
             }

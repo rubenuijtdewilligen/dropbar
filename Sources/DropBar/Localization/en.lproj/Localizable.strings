@@ -54,3 +54,4 @@
 "record.includeDropBar" = "Include DropBar in recordings";
 "record.dimOutsideArea" = "Dim screen outside recorded area";
 "record.window" = "Record Window";
+"record.systemAudio" = "Record system audio";
