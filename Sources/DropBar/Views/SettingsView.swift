@@ -1,7 +1,32 @@
 import SwiftUI
 
+enum PasteDestination: String, CaseIterable, Sendable {
+    case uploader
+    case official
+    case custom
+}
+
 struct SettingsView: View {
     @Bindable var model: AppModel
+    @State private var destination: PasteDestination
+    @State private var customURL: String
+
+    init(model: AppModel) {
+        self.model = model
+        if let config = model.pasteConfig {
+            let normalized = config.normalizedBaseURL
+            if normalized == "https://api.pastes.dev" || normalized == "https://pastes.dev" {
+                _destination = State(initialValue: .official)
+                _customURL = State(initialValue: "")
+            } else {
+                _destination = State(initialValue: .custom)
+                _customURL = State(initialValue: config.baseURL)
+            }
+        } else {
+            _destination = State(initialValue: .uploader)
+            _customURL = State(initialValue: "")
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -33,6 +58,31 @@ struct SettingsView: View {
                 Text("config.import", bundle: L10n.bundle)
             }
 
+            Divider()
+
+            Picker(selection: $destination) {
+                Text("settings.paste.uploader", bundle: L10n.bundle).tag(PasteDestination.uploader)
+                Text(verbatim: "pastes.dev").tag(PasteDestination.official)
+                Text("settings.paste.custom", bundle: L10n.bundle).tag(PasteDestination.custom)
+            } label: {
+                Text("settings.paste.title", bundle: L10n.bundle)
+            }
+            .onChange(of: destination) { _, _ in
+                applyDestination()
+            }
+
+            if destination == .custom {
+                TextField(
+                    text: $customURL,
+                    prompt: Text(verbatim: "https://p.rbnu.nl")
+                ) {
+                    Text("settings.paste.url", bundle: L10n.bundle)
+                }
+                .onChange(of: customURL) { _, _ in
+                    applyDestination()
+                }
+            }
+
             Text(model.status.message)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -41,5 +91,22 @@ struct SettingsView: View {
         .frame(width: 380)
         .navigationTitle(Text("settings.title", bundle: L10n.bundle))
         .id(model.language) // Redraw when the language changes
+    }
+
+    private func applyDestination() {
+        switch destination {
+        case .uploader:
+            model.pasteConfig = nil
+        case .official:
+            model.pasteConfig = PasteConfig(
+                baseURL: "https://api.pastes.dev",
+                viewBaseURL: "https://pastes.dev"
+            )
+        case .custom:
+            let trimmed = customURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            model.pasteConfig = trimmed.isEmpty
+                ? nil
+                : PasteConfig(baseURL: trimmed, viewBaseURL: nil)
+        }
     }
 }

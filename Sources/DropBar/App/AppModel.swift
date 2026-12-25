@@ -46,6 +46,16 @@ final class AppModel {
         didSet { UserDefaults.standard.set(recordMicrophone, forKey: "recordMicrophone") }
     }
 
+    var pasteConfig: PasteConfig? {
+        didSet {
+            if let pasteConfig, let data = try? JSONEncoder().encode(pasteConfig) {
+                UserDefaults.standard.set(data, forKey: Keys.pasteConfig)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Keys.pasteConfig)
+            }
+        }
+    }
+
     var language = L10n.language {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: L10n.languageKey) }
     }
@@ -58,6 +68,7 @@ final class AppModel {
     @ObservationIgnored private let shortener = ShortenerService()
     @ObservationIgnored private let uploader = UploadService()
     @ObservationIgnored private let screenshots = ScreenshotService()
+    @ObservationIgnored private let pasteService = PasteService()
     @ObservationIgnored private let recorder = ScreenRecorder()
     @ObservationIgnored private let areaSelector = AreaSelector()
     @ObservationIgnored private let dimOverlay = RecordingDimOverlay()
@@ -66,11 +77,15 @@ final class AppModel {
     private enum Keys {
         static let uploader = "selectedUploaderID"
         static let shortener = "selectedShortenerID"
+        static let pasteConfig = "pasteConfig"
     }
 
     init() {
         selectedUploaderID = UserDefaults.standard.string(forKey: Keys.uploader).flatMap(UUID.init)
         selectedShortenerID = UserDefaults.standard.string(forKey: Keys.shortener).flatMap(UUID.init)
+        if let data = UserDefaults.standard.data(forKey: Keys.pasteConfig) {
+            pasteConfig = try? JSONDecoder().decode(PasteConfig.self, from: data)
+        }
         reloadConfigs()
     }
 
@@ -102,10 +117,21 @@ final class AppModel {
     }
 
     func uploadFile() {
-        guard !isBusy,
-              let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config,
-              let file = OpenPanel.chooseUploadFile()
-        else { return }
+        guard !isBusy, let file = OpenPanel.chooseUploadFile() else { return }
+
+        if PasteService.isCodeFile(file),
+           let pasteConfig,
+           !pasteConfig.baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            status = .uploading(file.lastPathComponent)
+            copyLink { [pasteService] in
+                try await pasteService.upload(file, using: pasteConfig)
+            }
+            return
+        }
+
+        guard let config = uploaders.first(where: { $0.id == selectedUploaderID })?.config else {
+            return
+        }
 
         status = .uploading(file.lastPathComponent)
         copyLink { [uploader] in
