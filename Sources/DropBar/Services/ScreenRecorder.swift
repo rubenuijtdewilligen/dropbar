@@ -13,23 +13,39 @@ final class ScreenRecorder {
     private var writer: RecordingWriter?
 
     /// `area` is in points, measured from the top left of the main display.
-    func start(area: CGRect?, includeOwnApp: Bool = false, onInterrupted: @escaping @Sendable () -> Void) async throws {
+    func start(
+        area: CGRect? = nil,
+        windowID: CGWindowID? = nil,
+        includeOwnApp: Bool = false,
+        onInterrupted: @escaping @Sendable () -> Void
+    ) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
-        guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() })
-        else { throw RecordingError() }
 
-        let excludedApps = includeOwnApp
-            ? []
-            : content.applications.filter {
-                $0.processID == ProcessInfo.processInfo.processIdentifier
-            }
-        let filter = SCContentFilter(display: display, excludingApplications: excludedApps, exceptingWindows: [])
+        let filter: SCContentFilter
+        let points: CGSize
 
-        let points = area?.size ?? filter.contentRect.size
+        if let windowID {
+            guard let window = content.windows.first(where: { $0.windowID == windowID })
+            else { throw RecordingError() }
+            filter = SCContentFilter(desktopIndependentWindow: window)
+            points = window.frame.size
+        } else {
+            guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() })
+            else { throw RecordingError() }
+
+            let excludedApps = includeOwnApp
+                ? []
+                : content.applications.filter {
+                    $0.processID == ProcessInfo.processInfo.processIdentifier
+                }
+            filter = SCContentFilter(display: display, excludingApplications: excludedApps, exceptingWindows: [])
+            points = area?.size ?? filter.contentRect.size
+        }
+
         let size = Self.outputSize(points: points, scale: CGFloat(filter.pointPixelScale))
 
         let configuration = SCStreamConfiguration()
-        if let area { configuration.sourceRect = area }
+        if windowID == nil, let area { configuration.sourceRect = area }
         configuration.width = size.width
         configuration.height = size.height
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30)

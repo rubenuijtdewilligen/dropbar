@@ -53,3 +53,4 @@
 "error.file %@" = "File error: %@";
 "record.includeDropBar" = "Include DropBar in recordings";
 "record.dimOutsideArea" = "Dim screen outside recorded area";
+"record.window" = "Record Window";

@@ -21,8 +21,9 @@ struct CaptureSectionView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(model.isBusy)
             } else {
-                recordButton("record.area", selectingArea: true)
-                recordButton("record.fullScreen", selectingArea: false)
+                recordButton("record.area", mode: .area)
+                recordButton("record.window", mode: .window)
+                recordButton("record.fullScreen", mode: .fullScreen)
             }
 
             Toggle(isOn: $model.saveRecordingAsGIF) {
@@ -59,10 +60,10 @@ struct CaptureSectionView: View {
         .disabled(model.isBusy || model.isRecording)
     }
 
-    private func recordButton(_ title: LocalizedStringKey, selectingArea: Bool) -> some View {
+    private func recordButton(_ title: LocalizedStringKey, mode: RecordingMode) -> some View {
         Button {
             dismiss()
-            model.startRecording(selectingArea: selectingArea)
+            model.startRecording(mode)
         } label: {
             Text(title, bundle: L10n.bundle)
                 .frame(maxWidth: .infinity)

@@ -1,5 +1,10 @@
 import Foundation
 import Observation
+import ScreenCaptureKit
+
+enum RecordingMode: Sendable {
+    case area, window, fullScreen
+}
 
 @MainActor
 @Observable
@@ -48,6 +53,7 @@ final class AppModel {
     @ObservationIgnored private let recorder = ScreenRecorder()
     @ObservationIgnored private let areaSelector = AreaSelector()
     @ObservationIgnored private let dimOverlay = RecordingDimOverlay()
+    @ObservationIgnored private let windowSelector = WindowSelector()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -138,7 +144,7 @@ final class AppModel {
         }
     }
 
-    func startRecording(selectingArea: Bool) {
+    func startRecording(_ mode: RecordingMode) {
         guard !isBusy, !isRecording else { return }
         guard ScreenshotService.ensurePermission() else {
             status = .screenPermissionNeeded
@@ -157,16 +163,28 @@ final class AppModel {
                 try await Task.sleep(for: .milliseconds(300))
 
                 var area: CGRect?
-                if selectingArea {
+                var windowID: CGWindowID?
+
+                switch mode {
+                case .area:
                     guard let selected = await areaSelector.select() else {
                         status = .captureCancelled
                         return
                     }
                     area = selected
+                case .window:
+                    guard let selectedID = await windowSelector.select() else {
+                        status = .captureCancelled
+                        return
+                    }
+                    windowID = selectedID
+                case .fullScreen:
+                    break
                 }
 
                 try await recorder.start(
                     area: area,
+                    windowID: windowID,
                     includeOwnApp: includeDropBarInRecordings,
                     onInterrupted: onInterrupted
                 )
