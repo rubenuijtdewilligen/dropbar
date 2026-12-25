@@ -14,5 +14,7 @@
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>DropBar records microphone audio during screen recordings when enabled.</string>
 </dict>
 </plist>

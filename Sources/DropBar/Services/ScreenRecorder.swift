@@ -18,6 +18,7 @@ final class ScreenRecorder {
         windowID: CGWindowID? = nil,
         includeOwnApp: Bool = false,
         includeSystemAudio: Bool = false,
+        includeMicrophone: Bool = false,
         onInterrupted: @escaping @Sendable () -> Void
     ) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
@@ -57,21 +58,28 @@ final class ScreenRecorder {
             configuration.sampleRate = 48_000
             configuration.channelCount = 2
         }
+        if #available(macOS 15.0, *), includeMicrophone {
+            configuration.captureMicrophone = true
+        }
 
         let folder = URL.moviesDirectory.appending(path: "DropBar", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
+        let hasAudio = includeSystemAudio || includeMicrophone
         let writer = try RecordingWriter(
             file: folder.appending(path: ScreenshotService.fileName("mp4")),
             width: size.width,
             height: size.height,
-            capturesAudio: includeSystemAudio,
+            capturesAudio: hasAudio,
             onInterrupted: onInterrupted
         )
         let stream = SCStream(filter: filter, configuration: configuration, delegate: writer)
         try stream.addStreamOutput(writer, type: .screen, sampleHandlerQueue: writer.queue)
         if includeSystemAudio {
             try stream.addStreamOutput(writer, type: .audio, sampleHandlerQueue: writer.queue)
+        }
+        if #available(macOS 15.0, *), includeMicrophone {
+            try stream.addStreamOutput(writer, type: .microphone, sampleHandlerQueue: writer.queue)
         }
         try await stream.startCapture()
 
@@ -166,7 +174,9 @@ private final class RecordingWriter: NSObject, SCStreamOutput, SCStreamDelegate,
                 audioInput.append(buffer)
             }
         case .microphone:
-            break
+            if #available(macOS 15.0, *), let audioInput, audioInput.isReadyForMoreMediaData {
+                audioInput.append(buffer)
+            }
         @unknown default:
             break
         }
