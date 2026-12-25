@@ -29,6 +29,10 @@ final class AppModel {
         didSet { UserDefaults.standard.set(includeDropBarInRecordings, forKey: "includeDropBarInRecordings") }
     }
 
+    var dimOutsideRecordingArea = UserDefaults.standard.bool(forKey: "dimOutsideRecordingArea") {
+        didSet { UserDefaults.standard.set(dimOutsideRecordingArea, forKey: "dimOutsideRecordingArea") }
+    }
+
     var language = L10n.language {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: L10n.languageKey) }
     }
@@ -43,6 +47,7 @@ final class AppModel {
     @ObservationIgnored private let screenshots = ScreenshotService()
     @ObservationIgnored private let recorder = ScreenRecorder()
     @ObservationIgnored private let areaSelector = AreaSelector()
+    @ObservationIgnored private let dimOverlay = RecordingDimOverlay()
 
     private enum Keys {
         static let uploader = "selectedUploaderID"
@@ -165,6 +170,9 @@ final class AppModel {
                     includeOwnApp: includeDropBarInRecordings,
                     onInterrupted: onInterrupted
                 )
+                if let area, dimOutsideRecordingArea {
+                    dimOverlay.show(excluding: area)
+                }
                 isRecording = true
                 status = .recording
             } catch {
@@ -177,6 +185,7 @@ final class AppModel {
         guard isRecording, !isBusy else { return }
         isRecording = false
         isBusy = true
+        dimOverlay.hide()
         status = .savingRecording
 
         Task {

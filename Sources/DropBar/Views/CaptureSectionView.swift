@@ -35,6 +35,11 @@ struct CaptureSectionView: View {
             }
             .toggleStyle(.switch)
 
+            Toggle(isOn: $model.dimOutsideRecordingArea) {
+                Text("record.dimOutsideArea", bundle: L10n.bundle)
+            }
+            .toggleStyle(.switch)
+
             Toggle(isOn: $model.autoUploadScreenshots) {
                 Text("capture.autoUpload", bundle: L10n.bundle)
             }

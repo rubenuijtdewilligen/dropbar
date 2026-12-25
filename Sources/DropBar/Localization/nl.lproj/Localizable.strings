@@ -52,3 +52,4 @@
 "error.network %@" = "Netwerkfout: %@";
 "error.file %@" = "Bestandsfout: %@";
 "record.includeDropBar" = "DropBar opnemen in opnames";
+"record.dimOutsideArea" = "Scherm buiten opnamegebied verduisteren";
