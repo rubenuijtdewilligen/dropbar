@@ -91,7 +91,7 @@ final class AppModel {
     }
 
     func takeScreenshot(_ mode: ScreenshotMode) {
-        guard !isBusy else { return }
+        guard !isBusy, !isRecording else { return }
         guard ScreenshotService.ensurePermission() else {
             status = .screenPermissionNeeded
             return
@@ -130,7 +130,7 @@ final class AppModel {
     }
 
     func startRecording(selectingArea: Bool) {
-        guard !isBusy else { return }
+        guard !isBusy, !isRecording else { return }
         guard ScreenshotService.ensurePermission() else {
             status = .screenPermissionNeeded
             return
@@ -143,6 +143,7 @@ final class AppModel {
         }
 
         Task {
+            defer { isBusy = false }
             do {
                 try await Task.sleep(for: .milliseconds(300))
 
@@ -150,7 +151,6 @@ final class AppModel {
                 if selectingArea {
                     guard let selected = await areaSelector.select() else {
                         status = .captureCancelled
-                        isBusy = false
                         return
                     }
                     area = selected
@@ -160,15 +160,15 @@ final class AppModel {
                 isRecording = true
                 status = .recording
             } catch {
-                isBusy = false
                 status = .failed(RequestError(error))
             }
         }
     }
 
     func stopRecording() {
-        guard isRecording else { return }
+        guard isRecording, !isBusy else { return }
         isRecording = false
+        isBusy = true
         status = .savingRecording
 
         Task {

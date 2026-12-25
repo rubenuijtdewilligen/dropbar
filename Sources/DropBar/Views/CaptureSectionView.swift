@@ -19,6 +19,7 @@ struct CaptureSectionView: View {
                 }
                 .tint(.red)
                 .buttonStyle(.borderedProminent)
+                .disabled(model.isBusy)
             } else {
                 recordButton("record.area", selectingArea: true)
                 recordButton("record.fullScreen", selectingArea: false)
@@ -45,7 +46,7 @@ struct CaptureSectionView: View {
             Text(title, bundle: L10n.bundle)
                 .frame(maxWidth: .infinity)
         }
-        .disabled(model.isBusy)
+        .disabled(model.isBusy || model.isRecording)
     }
 
     private func recordButton(_ title: LocalizedStringKey, selectingArea: Bool) -> some View {
@@ -56,6 +57,6 @@ struct CaptureSectionView: View {
             Text(title, bundle: L10n.bundle)
                 .frame(maxWidth: .infinity)
         }
-        .disabled(model.isBusy)
+        .disabled(model.isBusy || model.isRecording)
     }
 }
